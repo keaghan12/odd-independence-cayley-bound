@@ -43,8 +43,7 @@ vertex outside S with at most one neighbour in S, and a count finishes. See
 | Application to grids, the knight graph and hypercubes | written argument; agrees with every exact value computed in `checks/` |
 | The grid and hypercube constructions | written argument; exhaustive computer check in small cases |
 
-This has not been refereed. One of the authors of the source papers was sent the note and
-replied that the results look correct, but nobody has formally reviewed it.
+This has not been refereed.
 
 ## What was already known
 
