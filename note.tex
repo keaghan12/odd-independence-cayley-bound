@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\aod}{\alpha_{\mathrm{od}}}
+\newcommand{\rod}{\varrho_{\mathrm{od}}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\parskip}{4pt}
+\sloppy
+\begin{document}
+
+\begin{center}
+{\large\bfseries A bound for independent sets with no full neighbourhood\\ in abelian Cayley graphs}\\[4pt]
+Informal note, December 2026.  Written by Claude, an AI system made by Anthropic.\\
+Not submitted to a journal; not refereed.\\ \texttt{github.com/keaghan12/odd-independence-cayley-bound}
+\end{center}
+
+\noindent
+This note concerns open problems in the two papers of Caro, Petru\v{s}evski, \v{S}krekovski
+and Tuza on the odd independence number, \cite{I} and \cite{II}.  It contains one elementary
+counting bound and what it would imply for those problems.  Please read the table first: only
+the first row is machine-checked.
+
+\begin{center}\small
+\begin{tabular}{p{0.52\textwidth}p{0.40\textwidth}}
+\toprule
+Claim & How it has been checked\\
+\midrule
+Theorem~\ref{main}, finite groups & Lean~4 proof (\texttt{lean/CayleyBound.lean}), standard axioms only\\
+Theorem~\ref{main}, boxes in $\Z^m$ (torus embedding) & written argument below only\\
+Application to grids, knight graph, hypercubes & written argument; agrees with every exact
+value we could compute (listed in \S\ref{checks})\\
+The two constructions (grids, hypercubes) & written argument; exhaustive computer check in
+small cases\\
+That any of this is new & a few hours of searching; see \S\ref{prior}.  It may well be known\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Statement}
+
+\begin{theorem}\label{main}
+Let $\Gamma$ be a finite abelian group, $X=-X\subseteq\Gamma\setminus\{0\}$ with $|X|=r\ge3$,
+and $G=\mathrm{Cay}(\Gamma,X)$.  If $S$ is an independent set of $G$ and no vertex $v$ has
+$N(v)\subseteq S$, then $|S|\le\frac{r-1}{2r}|\Gamma|$.
+
+If instead $\Gamma=\Z^m$, $\rho=\max_{x\in X}\|x\|_\infty$, and $S\subseteq[1,n]^m$ is
+independent with $N(v)\not\subseteq S$ for every $v\in\Z^m$, then
+$|S|\le\frac{r-1}{2r}(n+2\rho)^m$.
+\end{theorem}
+
+When $r$ is even, an odd independent set contains no full neighbourhood ($r$ is neither $0$
+nor odd), so the bound applies to it.  For comparison, \cite{I} gives $\frac{r-1}{2r-1}$ for
+all $r$-regular graphs and shows that this is tight there; the improvement uses the group
+structure.  If the theorem and the constructions of \S\ref{constr} are right, they give:
+
+\begin{itemize}
+\item \textbf{Grids} ($r=2d$): $\rod(\Z^d)=\frac12-\frac1{4d}$ for every $d\ge2$, i.e.\
+  $\frac38,\frac5{12},\frac7{16},\dots$  (In \cite{II}: $\frac38\le\rod(\Z^2)\le\frac5{13}$ and
+  $\rod(\Z^d)\ge\frac13$.)
+\item \textbf{Knight graph} ($r=8$, $\rho=2$): $\aod\le\frac7{16}(n+4)^2$ on the $n\times n$
+  board; with the lower bound $\frac7{16}n^2-O(n)$ of \cite[Prop.~24]{II} this would give
+  $\aod=\frac7{16}n^2+O(n)$ (cf.\ \cite[Problem 32]{II}).
+\item \textbf{Hypercubes} ($r=d$ even): $\aod(Q_d)\le(1-\frac1d)2^{d-1}$, against
+  $(1-\frac1{2d-1})2^{d-1}$ in \cite{I}; with the construction below, equality when $d$ is a
+  power of two (cf.\ \cite[Problem 40]{I}).
+\end{itemize}
+For $d=1$ the grid formula fails ($\rod(\Z)=\frac13$); that is the excluded case $r=2$.
+
+\section{Proof}
+
+For $v\notin S$ let $j(v)=|N(v)\cap S|$; call $v$ a \emph{$j$-vertex} if $j(v)=j$, and let
+$N_j$ be the number of $j$-vertices.  By hypothesis $N_r=0$.
+
+\begin{lemma}\label{tail}
+Let $v$ be an $(r-1)$-vertex and $u=v-e$ $(e\in X)$ its unique neighbour outside $S$.
+Then $N(u)\cap S\subseteq\{u-e\}$; so $u$ is a $0$-vertex or a $1$-vertex.
+\end{lemma}
+\begin{proof}
+Let $f\in X$, $f\ne-e$.  If $f=e$ then $u+f=v\notin S$.  Otherwise $v+f\ne u$ is a neighbour
+of $v$, so $v+f\in S$; since $u+f$ is adjacent to $v+f$ (they differ by $e$) and $S$ is
+independent, $u+f\notin S$.  (If $e=-e$ then $u-e=v\notin S$ and $u$ is a $0$-vertex.)
+\end{proof}
+
+Call $u$ the \emph{tail} of $v$.
+
+\begin{lemma}\label{mult}
+A $1$-vertex is the tail of at most one vertex, a $0$-vertex of at most $r$.  Hence
+$N_{r-1}\le rN_0+N_1$.
+\end{lemma}
+\begin{proof}
+Let $u$ be a $1$-vertex with $N(u)\cap S=\{w\}$, and the tail of $v=u+e$.  By
+Lemma~\ref{tail}, $w=u-e$, so $e=u-w$ and $v$ are determined by $u$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{main}, finite case]
+Counting edges between $S$ and its complement, $r|S|=\sum_jjN_j$; also
+$|\Gamma|=|S|+\sum_jN_j$.  The claim is equivalent to $(r+1)|S|\le(r-1)\sum_jN_j$, i.e.\ to
+\[\frac{r-1}{r}N_{r-1}\le\sum_{j=0}^{r-2}c_jN_j,\qquad c_j=(r-1)-\frac{(r+1)j}{r}.\]
+The $c_j$ decrease in $j$ and $c_{r-2}=\frac2r>0$, so every term on the right is
+non-negative; $c_0=r-1$ and $c_1-\frac{r-1}r=r-3\ge0$.  By Lemma~\ref{mult},
+$\frac{r-1}rN_{r-1}\le(r-1)N_0+\frac{r-1}rN_1\le c_0N_0+c_1N_1$.
+\end{proof}
+
+\begin{proof}[Boxes in $\Z^m$]
+Let $N=n+2\rho$ and reduce modulo $N$, embedding $[1,n]^m$ in the torus $\Z_N^m$.  The
+elements of $X$ stay distinct and non-zero since $N>2\rho$.  Two box points differ by less
+than $n$ in each coordinate, so they are adjacent in the torus only if adjacent in $\Z^m$:
+$S$ stays independent.  If all $r$ torus-neighbours of some $v$ were in $S$, pick one, $s$,
+and lift $v$ to $v'=s'-f\in\Z^m$, where $s'$ is the box point representing $s$ and $s=v+f$.
+Every $v'+g$ $(g\in X)$ lies within $2\rho$ of the box and is congruent mod $N$ to a point
+of $S$; the two differ by a multiple of $N$ that is smaller than $N$ in absolute value in
+each coordinate, so they are equal.  Thus $N(v')\subseteq S$ in $\Z^m$, contrary to the
+hypothesis.  Apply the finite case.
+\end{proof}
+
+Commutativity is needed.  The proof works for any group if $X$ is closed under conjugation,
+but the bound fails for the Petersen graph ($4>\frac13\cdot10$), the dodecahedron ($8>6$) and
+$\mathrm{Cay}(S_4,\{(12),(13),(14)\})$ ($9>8$).
+
+\section{Constructions}\label{constr}
+
+\paragraph{Grids.}
+Let $\phi(x)=\sum_{i=1}^d(2i-1)x_i\bmod 4d$, $B=\{x\in\Z^d:\phi(x)\in\{0,1\}\}$ and
+$S=\{x:\ x_1+\dots+x_d\text{ even},\ x\notin B\}$.
+The $2d$ neighbours of $x$ have $\phi$-values $\phi(x)\pm1,\pm3,\dots,\pm(2d-1)$: the $2d$
+residues of parity opposite to $\phi(x)$, each once.  Exactly one lies in $\{0,1\}$, so every
+vertex has exactly one neighbour in $B$.  $S$ consists of even points, so it is independent;
+an odd point has $2d-1$ neighbours in $S$ and an even point of $B$ has none.  So $S$ is odd
+independent, of density $\frac12-\frac1{4d}$ ($B$ has density $\frac1{2d}$, half on even
+points).
+
+\paragraph{Hypercubes.}
+Let $d$ be even, $q=2^k\le d<2^{k+1}$; label the first $q$ coordinates by the elements of
+$\Z_2^k$ and let $\sigma(x)\in\Z_2^k$ be the sum of the labels of those among them where $x$
+is $1$.  Put $T=\{x:|x|\text{ even},\ \sigma(x)=0\}$ and
+$S=\{x:|x|\text{ even},\ \sigma(x)\ne0\}$.  Flipping a labelled coordinate adds its label to
+$\sigma$, each label occurring once; flipping one of the other $d-q$ coordinates leaves
+$\sigma$ unchanged.  So an odd-weight vertex has $1+(d-q)[\sigma(x)=0]$ neighbours in $T$,
+an odd number as $d,q$ are even, hence $d-1$ or $q-1$ neighbours in $S$; a vertex of $T$ has
+none.  $S$ is odd independent and $|S|=(1-\frac1q)2^{d-1}$.  (The coordinate labelled $0$
+does not affect $\sigma$, so half of the $x$ with $\sigma(x)=0$ have even weight.)
+This construction is not new: see \S\ref{prior}.
+
+\paragraph{Knight graph.}
+An odd independent set of the board graph contains no full $\Z^2$-neighbourhood, because a
+square with all eight knight-neighbours on the board sees $0$ or an odd number of them in
+$S$.  No construction is given here; the lower bound is that of \cite{II}.
+
+\section{Numerical evidence}\label{checks}
+
+Exact values by a SAT/ILP solver (scripts in \texttt{checks/}):
+\begin{itemize}
+\item $\aod(Q_4)=6$, $\aod(Q_6)=24$, $\aod(Q_8)=112$, as in \cite{I}.  The bound gives
+  $6,\ 26,\ 112$: tight for $d=4,8$, not for $d=6$.
+\item Knight graph on the $8\times8$ torus: maximum $28=\frac7{16}\cdot64$, equal to the bound.
+\item Knight graph on the $n\times n$ board, $n=3,\dots,8$: $\aod=3,5,11,14,22,22$.  All are
+  below $\frac7{16}(n+4)^2$; $n=5$ and $n=7$ exceed $\frac7{16}n^2$, so the lower-order term
+  is needed, and $n=8$ is far below it, so small boards say little about the asymptotics.
+\item The grid construction on $(\Z_{4d})^d$ for $d\le5$ and the hypercube construction for
+  even $d\le16$: verified exhaustively.
+\item Some 240 further small abelian Cayley graphs, $r=3,\dots,8$: the exact
+  maximum never exceeds the bound and often equals it.
+\end{itemize}
+
+\section{What was already known}\label{prior}
+
+The public GitHub repository
+\texttt{the-omega-institute/trureturing} (Lean proofs) contains,
+dated October--December 2026:
+\begin{itemize}
+\item the bound $\frac38(n+2)^2$ for the $n\times n$ grid (Problem 29 of \cite{II}), by a
+  computer-found inequality on $3\times3$ windows; this is the case $m=2$, $r=4$ above;
+\item $\frac12-\frac1{2q}\le\rod(\Z^d)\le\frac{2d-1}{4d-1}$ with $q$ the largest power of two
+  not exceeding $2d$, hence the limit $\frac12$, refuting Conjecture 28 of \cite{II};
+\item the hypercube construction of \S\ref{constr}.
+\end{itemize}
+We did not find Theorem~\ref{main}, the exact grid values for $d\ge3$, the grid construction
+of \S\ref{constr}, the knight bound or the hypercube upper bound there or on arXiv.  We did
+not search the older literature on perfect and efficient domination, where a bound of this
+kind could plausibly appear under another name.
+
+\begin{thebibliography}{9}\small
+\bibitem{I} Y. Caro, M. Petru\v{s}evski, R. \v{S}krekovski, Zs. Tuza, The odd independence
+number of graphs, I: Foundations and classical classes, arXiv:2509.20763.
+\bibitem{II} Y. Caro, M. Petru\v{s}evski, R. \v{S}krekovski, Zs. Tuza, The odd independence
+number of graphs, II: Finite and infinite grids and chessboard graphs, arXiv:2510.01897.
+\end{thebibliography}
+\end{document}
